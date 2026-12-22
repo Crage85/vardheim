@@ -17,7 +17,7 @@ void main(){ float r=dot(q,q);
  if(col.a<.5){ float g=exp(-r*1.1)*.22; o=vec4(col.rgb*g,0.); return; }
  float a=min(1.,peak*exp(-r/(2.*sigma*sigma))); if(a<.03) discard; o=vec4(col.rgb*a,a); }`;
 export async function build(THREE,{base}){
- const buf=await (await fetch(base+'splats.bin')).arrayBuffer(), n0=buf.byteLength/12, dv=new DataView(buf), glow=[[-.72,-2.0,5.75],[.72,-2.0,5.75]], n=n0+glow.length;
+ const buf=Uint8Array.from(atob((await (await fetch(base+'splats.json')).json()).b64),c=>c.charCodeAt(0)).buffer, n0=buf.byteLength/12, dv=new DataView(buf), glow=[[-.72,-2.0,5.75],[.72,-2.0,5.75]], n=n0+glow.length;
  const W=1024,H=Math.ceil(n/W),tex=new Uint32Array(W*H*4),pos=new Float32Array(n*3),nor=new Float32Array(n*3);
  const put=(i,x,y,z,r,g,b,m,u,v)=>{tex[i*4]=(x|(y<<16))>>>0;tex[i*4+1]=(z|(u<<16)|(v<<24))>>>0;tex[i*4+2]=(r|(g<<8)|(b<<16)|(m<<24))>>>0;const X=x/65535*12-4,Y=y/65535*12-4,Z=z/65535*12-1;pos[i*3]=X;pos[i*3+1]=Z;pos[i*3+2]=-Y;if(m<255){let a=u/127-1,c=v/127-1,w=1-Math.abs(a)-Math.abs(c);if(w<0){const p=a;a=(1-Math.abs(c))*(p>=0?1:-1);c=(1-Math.abs(p))*(c>=0?1:-1);}const l=Math.hypot(a,c,w);nor[i*3]=a/l;nor[i*3+1]=w/l;nor[i*3+2]=-c/l;}};
  for(let i=0;i<n0;i++){const o=i*12;put(i,dv.getUint16(o,true),dv.getUint16(o+2,true),dv.getUint16(o+4,true),dv.getUint8(o+6),dv.getUint8(o+7),dv.getUint8(o+8),dv.getUint8(o+9),dv.getUint8(o+10),dv.getUint8(o+11));}

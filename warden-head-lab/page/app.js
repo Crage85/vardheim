@@ -34,13 +34,18 @@ function resize() {
   r.setPixelRatio(Math.min(devicePixelRatio, px)); r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
   const old = dist; dist = 24 * Math.max(1, .74 / cam.aspect); cam.position.sub(C).multiplyScalar(dist / old).add(C);
 }
+// Models are stored as base64 in JSON, because the host does not serve .glb files to a page.
+async function bytes(url) {
+  const q = await fetch(url); if (!q.ok) throw Error(`${url}: ${q.status}`);
+  return Uint8Array.from(atob((await q.json()).b64), c => c.charCodeAt(0)).buffer;
+}
 async function load(h) {
   if (cache.has(h.id)) { const v = cache.get(h.id); cache.delete(h.id); cache.set(h.id, v); return v; }
   let v;
   if (h.kind === 'js') {
     const base = new URL(`heads/${h.id}/`, location.href).href, o = await (await import(base + 'scene.js')).build(THREE, { base, renderer: r, scene });
     v = o.object ? o : { object: o };
-  } else v = { object: (await new GLTFLoader().loadAsync(`heads/${h.id}/model.glb`)).scene };
+  } else v = { object: (await new GLTFLoader().parseAsync(await bytes(`heads/${h.id}/model.json`), '')).scene };
   v.object.traverse(m => { if (m.isMesh) m.castShadow = m.receiveShadow = true; });
   cache.set(h.id, v);
   if (cache.size > 3) {

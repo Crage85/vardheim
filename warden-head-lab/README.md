@@ -2,7 +2,8 @@
 
 Eight ways of building the Warden's helmeted head to match the reference pictures. Not part of the game build.
 
-- `page/` comparison viewer; the finished heads are in `page/heads/<id>/`
+- `models/` the six finished heads that are ordinary GLB files
+- `page/` comparison viewer (`page/heads/` holds the models repacked as JSON for the hosted page, plus a10 and a11)
 - `sheets/` reference (top), model (middle), free angles (bottom) for each approach
 - `build/` scripts and notes per approach
 - `kit/`, `BRIEF.md` alignment and comparison tools, coordinates and rules
