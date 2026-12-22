@@ -1,0 +1,1 @@
+export OMP_NUM_THREADS=2; P=../../v/bin/python; $P carve.py && $P mesh.py && $P ../../kit/compare.py . | grep -E 'tris|iou|colour|detail|page' | tr -d '\n'; node close.cjs . >/dev/null; $P z.py ${@:-q1 q3}

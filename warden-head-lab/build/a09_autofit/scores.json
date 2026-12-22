@@ -1,0 +1,17 @@
+{
+ "front": {
+  "outline_iou": 0.9427,
+  "colour_diff": 3.34,
+  "detail_corr": 0.899
+ },
+ "side": {
+  "outline_iou": 0.9538,
+  "colour_diff": 2.1,
+  "detail_corr": 0.928
+ },
+ "back": {
+  "outline_iou": 0.9274,
+  "colour_diff": 2.48,
+  "detail_corr": 0.902
+ }
+}

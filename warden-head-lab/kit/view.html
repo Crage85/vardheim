@@ -1,0 +1,31 @@
+<!doctype html><meta charset=utf8><style>body{margin:0;background:#c9d3db}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/kit/node_modules/three/build/three.module.js","three/addons/":"/kit/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+const N=1100, r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); r.setSize(N,N); document.body.append(r.domElement);
+r.toneMapping=THREE.NoToneMapping; r.shadowMap.enabled=true;
+const s=new THREE.Scene(); 
+s.environment=new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(),.04).texture; s.environmentIntensity=.35;
+// GLTF space: Y up, face looks to +Z, character's left is +X
+const key=new THREE.DirectionalLight(0xffffff,1.5); s.add(key,key.target);
+key.castShadow=true; key.shadow.mapSize.set(2048,2048); Object.assign(key.shadow.camera,{left:-7,right:7,top:7,bottom:-7,near:1,far:40}); key.shadow.bias=-.0006; key.shadow.normalBias=.03;
+s.add(new THREE.HemisphereLight(0xdfe9f5,0x8a7f74,.6));
+const C=new THREE.Vector3(0,5,0); key.target.position.copy(C);
+let obj,upd;
+window.load=async(dir,kind)=>{
+  if(kind==='js'){const m=await import(`/${dir}/scene.js`); const o=await m.build(THREE,{base:`/${dir}/`,renderer:r,scene:s}); obj=o.object||o; upd=o.update;}
+  else obj=(await new GLTFLoader().loadAsync(`/${dir}/model.glb`)).scene;
+  s.add(obj); let tris=0,meshes=0; obj.traverse(m=>{if(m.isMesh){meshes++;m.castShadow=m.receiveShadow=true;const g=m.geometry;tris+=(g.index?g.index.count:g.attributes.position.count)/3*(m.isInstancedMesh?m.count:1)}});
+  const b=new THREE.Box3().setFromObject(obj); return {tris:Math.round(tris),meshes,min:b.min.toArray(),max:b.max.toArray()};
+};
+window.shot=async(o)=>{ // o.az degrees (0 front, 90 = character's left side, as in the reference), o.el, o.ortho, o.bg
+  const a=o.az*Math.PI/180,e=(o.el||0)*Math.PI/180,d=new THREE.Vector3(Math.sin(a)*Math.cos(e),Math.sin(e),Math.cos(a)*Math.cos(e));
+  const cam=o.ortho?new THREE.OrthographicCamera(-5.5,5.5,5.5,-5.5,.1,60):new THREE.PerspectiveCamera(28,1,.1,100);
+  cam.position.copy(C).addScaledVector(d,o.ortho?20:(o.dist||24)); cam.lookAt(C); cam.updateMatrixWorld();
+  const right=new THREE.Vector3(Math.cos(a),0,-Math.sin(a)); key.position.copy(C).addScaledVector(d,9).addScaledVector(right,-4).add(new THREE.Vector3(0,11,0)); // light travels with camera, upper left like the reference
+  s.background=new THREE.Color(o.bg||'#c9d3db'); if(upd) await upd(cam); r.render(s,cam); if(upd) await new Promise(q=>setTimeout(q,60)),r.render(s,cam); return r.domElement.toDataURL('image/png');
+};
+window.ready=true;
+</script>
