@@ -1,0 +1,12 @@
+<!doctype html><script type="module">
+import {n as painted} from '/vardheim/assets/knightPainted-BORuT9Ih.js'; import {T as defs,a as create,u as make} from '/vardheim/assets/GLTFLoader-DX1YGqj4.js';
+const rig=await (await fetch('/body/out/rig.json')).json(), base=painted, NM='body hips torso head armL foreL armR foreR thighL shinL thighR shinR weapon extra cape stringT stringB cape1 cape2 cape3 cape4'.split(' ');
+const src=create('warden_knight',{}); const geo=src.meshes[0].geometry;
+const mk=()=>{const d={...base,rig:{...base.rig,...rig,hips:rig.rest.hips,torso:rig.rest.torso,head:rig.rest.head,cape:rig.rest.cape,capeFlow:undefined},baked:{geometries:[geo]}}; const a=make(d); a.setFidgets(false); a.ctx.seed=.7; return a};
+window.info=()=>({kind:base.kind,moves:Object.keys(base.moves||{}),keys:Object.keys(base),loco:base.loco,attackDur:base.attackDur,knight:Object.keys(defs.warden_knight),kmoves:Object.keys(defs.warden_knight.moves||{}),all:Object.entries(defs).filter(([k,v])=>v.moves).map(([k,v])=>k+':'+Object.keys(v.moves))});
+const snap=a=>a.bones.map(b=>[...b.position.toArray(),...b.quaternion.toArray()].map(v=>+v.toFixed(5))).concat([a.bones[0].scale.toArray()]);
+window.rec=(name,o={})=>{const a=mk(),dt=1/60,F=[]; if(o.stance)a.setStance(o.stance==='crouch'?1:0,0); for(let i=0;i<60;i++)a.update(dt);
+ const L=base.loco; if(name==='walk'||name==='run'||name==='idle'){if(name!=='idle')a.play(name); for(let i=0;i<120;i++)a.update(dt); const T=name==='idle'?3.4:1/(name==='run'?L.runHz:L.walkHz),n=Math.round(T*30); a.phase=0; for(let i=0;i<n;i++){F.push(snap(a)); for(let k=0;k<4;k++)a.update(T/n/4)} return {fps:n/T,loop:true,frames:F}}
+ if(o.swing)a.setSwingPitch(0,o.swing); a.play(name); const n=Math.round((o.dur||1)*30); for(let i=0;i<n;i++){F.push(snap(a));a.update(dt);a.update(dt)} return {fps:30,loop:false,frames:F}};
+window.names=NM; window.ready=1;
+</script>
