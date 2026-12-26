@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Warden Knight character</title>
-<meta name="claude:search" content="A full 3D viking knight with a horned helmet, braided beard, fur cape, round shield and glowing sword, shown beside the original pictures. Press buttons to make him stand, walk, run, jump, swing, get hit or fall, spin him around, and switch to night light. Below, swap each of nine body parts between three ways of building it and copy the choices. Blue page with a large 3D stage. Also called a character viewer, model turntable or part picker.">
+<meta name="claude:search" content="A full 3D viking knight with a horned helmet, braided beard, fur cape, round shield and glowing sword, shown beside the original pictures. Switch between new moves with his feet planted on a stone floor and the moves from the game. Press buttons to make him stand, walk, run, jump, swing, get hit or fall, spin him around, and switch to night light. Below, swap each of nine body parts between three ways of building it and copy the choices. Blue page with a large 3D stage. Also called a character viewer, model turntable or part picker.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Chakra+Petch:wght@700&display=swap">
 <style>
@@ -36,9 +36,10 @@ canvas{display:block;width:100%!important;height:100%!important;touch-action:pan
 @media(max-width:600px){#stage{grid-template-columns:minmax(0,1fr)}#stage #view{order:-1;height:min(62vh,520px)}#stage figure{height:min(44vh,360px)}.row button{flex:1 1 28%;padding:8px 6px}}
 </style></head><body><main>
 <h1>The full Warden Knight</h1>
-<p>Drag to spin him. The moves come from the game itself, fitted to this body.</p>
+<p>Drag to spin him. Switch between two sets of moves: new ones built from the feet up, and the ones from the game.</p>
 <div id="stage"><figure><img id="ref" src="ref/front.webp" alt="Your reference picture"><figcaption id="refcap">Your picture, front</figcaption></figure>
 <figure id="view"><figcaption>3D model</figcaption><div id="msg" role="status">Loading the 3D viewer</div></figure></div>
+<div class="row" id="motion" role="group" aria-label="Which set of moves"></div>
 <div class="row" id="moves" role="group" aria-label="Moves"></div>
 <div class="row" id="angles" role="group" aria-label="Angle and light"></div>
 <h2>Which version suits each part?</h2>

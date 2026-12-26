@@ -1,4 +1,4 @@
-"""python final.py : best method per part + finished head + the game's moves -> out/warden_knight.glb (one file, joints named, 8 animations)"""
+"""python final.py : best method per part + finished head + the game's moves -> out/warden_knight.glb (one file, joints named, new grounded moves + the game's moves)"""
 import json,struct,sys,cv2,numpy as np
 from vox import C
 from rig import J
@@ -6,6 +6,7 @@ from sculpt import grids
 from export import BAS,EMI
 from scipy.spatial.transform import Rotation as Q
 PICK=dict(shoulders='C'); HEAD='../work/b1_beard/model.glb'; an=json.load(open('out/anims.json')); clips=an['clips']; idle=clips['idle']
+if __import__('os').path.exists('out/anims_new.json'): clips={**{'grounded_'+k:v for k,v in json.load(open('out/anims_new.json'))['clips'].items()},**clips}   # new moves first, then the game's own
 BEARD=('beard','side_braid','braid_band')
 def build(out,pick=PICK,q=86,base='A',head=True,moves=True):
     blob=bytearray();views=[];acc=[]
