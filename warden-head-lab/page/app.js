@@ -17,7 +17,7 @@ key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -.0
 Object.assign(key.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near: 1, far: 40 });
 key.target.position.copy(C); scene.add(key, key.target, hemi);
 const cam = new THREE.PerspectiveCamera(28, 1, .5, 100), ctl = new OrbitControls(cam, r.domElement);
-ctl.target.copy(C); ctl.enablePan = false; ctl.minDistance = 9; ctl.maxDistance = 45; ctl.enableDamping = true; r.domElement.style.touchAction = 'pan-y';
+ctl.target.copy(C); ctl.enablePan = false; ctl.minDistance = 6; ctl.maxDistance = 45; ctl.enableDamping = true; r.domElement.style.touchAction = 'pan-y';
 
 let px = 2, night = false, cur = null, want = '', spin = false, dist = 24, moved = false;
 const cache = new Map();
@@ -25,14 +25,15 @@ function light() {
   $('stage').classList.toggle('night', night);
   scene.environmentIntensity = night ? .08 : .35; key.intensity = night ? .35 : 1.5; hemi.intensity = night ? .12 : .6;
 }
-function look(az, el = 0) {
+function look(az, el = 0, zoom = 1, y = 5, z = 0) {
+  ctl.target.set(0, y, z);
   const a = az * Math.PI / 180, e = el * Math.PI / 180;
-  cam.position.set(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)).multiplyScalar(dist).add(C); ctl.update();
+  cam.position.set(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)).multiplyScalar(dist * zoom).add(ctl.target); ctl.update();
 }
 function resize() {
   const w = view.clientWidth, h = view.clientHeight; if (!w || !h) return;
   r.setPixelRatio(Math.min(devicePixelRatio, px)); r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
-  const old = dist; dist = 24 * Math.max(1, .74 / cam.aspect); cam.position.sub(C).multiplyScalar(dist / old).add(C);
+  const old = dist; dist = 24 * Math.max(1, .74 / cam.aspect); cam.position.sub(ctl.target).multiplyScalar(dist / old).add(ctl.target);
 }
 // Models are stored as base64 in JSON, because the host does not serve .glb files to a page.
 async function bytes(url) {
@@ -57,27 +58,29 @@ async function load(h) {
 async function pick(id, scroll) {
   const h = heads.find(x => x.id === id) || heads[0]; want = h.id;
   for (const b of $('strip').children) b.setAttribute('aria-pressed', b.dataset.id === h.id);
-  $('cap').textContent = `${h.n}. ${h.short}`; $('name').textContent = `${h.n}. ${h.name}`; $('good').textContent = h.good; $('bad').textContent = h.bad; $('facts').textContent = h.facts;
+  $('cap').textContent = h.rank ? `${h.n}. ${h.short}` : h.short; $('name').textContent = h.rank ? `${h.n}. ${h.name}` : h.name; $('good').textContent = h.good; $('bad').textContent = h.bad; $('facts').textContent = h.facts;
+  $('b-old').textContent = h.id === 'b1' ? 'Show old beard' : 'Show new beard';
   $('msg').textContent = 'Loading this head'; if (scroll) $('stage').scrollIntoView({ block: 'center' });
   try {
     const v = await load(h); if (want !== h.id) return;
     if (cur) scene.remove(cur.object); cur = v; px = h.px || 2; resize(); scene.add(v.object); $('msg').textContent = '';
   } catch (e) { console.error(e); if (want === h.id) $('msg').textContent = 'This head did not load. Try reloading the page.'; }
 }
-const A = { Front: [0, 0, 'front'], Side: [90, 0, 'side'], Back: [180, 0, 'back'], 'Three-quarter': [35, 8, 'front'], 'From above': [25, 50, 'front'] };
+const A = { Front: [0, 0, 'front'], Side: [90, 0, 'side'], Back: [180, 0, 'back'], 'Three-quarter': [35, 8, 'front'], 'From above': [25, 50, 'front'], 'Beard close-up': [35, 8, 'front', .46, 2.5, 1] };
 function angle(name) {
-  const [a, e, ref] = A[name]; spin = false; $('b-spin').setAttribute('aria-pressed', false); look(a, e);
+  const [a, e, ref, ...near] = A[name]; spin = false; $('b-spin').setAttribute('aria-pressed', false); look(a, e, ...near);
   $('ref').src = `ref/${ref}.webp`; $('refcap').textContent = `Your picture, ${ref}`;
 }
 const add = (box, label, fn, id) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (id) b.id = id; b.onclick = () => fn(b); box.append(b); return b; };
+add($('angles'), 'Show old beard', () => pick(want === 'b1' ? 'a01' : 'b1'), 'b-old');
 for (const n in A) add($('angles'), n, () => angle(n));
 add($('angles'), 'Spin', b => { spin = !spin; b.setAttribute('aria-pressed', spin); }, 'b-spin').setAttribute('aria-pressed', false);
 add($('angles'), 'Night light', b => { night = !night; b.setAttribute('aria-pressed', night); light(); }, 'b-night').setAttribute('aria-pressed', false);
 for (const h of heads) {
   const b = add($('strip'), '', () => pick(h.id)); b.dataset.id = h.id;
-  const i = new Image(); i.src = `heads/${h.id}/thumb.webp`; i.alt = ''; b.append(i, `${h.n}. ${h.short}`);
+  const i = new Image(); i.src = `heads/${h.id}/thumb.webp`; i.alt = ''; b.append(i, h.rank ? `${h.n}. ${h.short}` : h.short);
 }
-for (const h of [...heads].sort((a, b) => a.rank - b.rank)) {
+for (const h of heads.filter(h => h.rank).sort((a, b) => a.rank - b.rank)) {
   const li = document.createElement('li'), d = document.createElement('div'), t = document.createElement('h3'), p = document.createElement('p');
   t.textContent = `${h.n}. ${h.name}`; p.textContent = h.why; d.append(t, p); li.append(d); if (h.rank === 1) li.className = 'top';
   add(li, 'View it', () => pick(h.id, true)).setAttribute('aria-label', `View ${h.name}`); $('rank').append(li);
@@ -90,4 +93,4 @@ r.setAnimationLoop(() => {
   key.position.copy(C).addScaledVector(dir, 9).addScaledVector(right, -4); key.position.y += 11; // light stays at the upper left, as in the pictures
   if (cur) { cam.updateMatrixWorld(); cur.update?.(cam); } r.render(scene, cam);
 });
-pick(heads.find(h => h.rank === 1).id);
+pick(heads[0].id);

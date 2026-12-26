@@ -1,5 +1,9 @@
-// The eight versions. rank: 1 is the one I would build on. px: highest pixel ratio, for the heavy one.
+// The head under review (no rank), then the eight test versions. rank: 1 is the one the new head is built on. px: highest pixel ratio, for the heavy one.
 window.HEADS = [
+ {id:'b1',n:'New',short:'New beard',name:'Version 1 with a rebuilt beard',
+  good:'The braid reads as one woven piece when you turn it. The strands have dark gaps between them, and the hair along the jaw hangs in long locks. The helmet, horns and face are unchanged.',
+  bad:'The front of the beard is a little flatter from the side than in your picture. The back of the beard, under the hair, is still choppy. The head still stays bright at night, which is the next step.',
+  facts:'5,236 triangles, 2.7 MB, 28 separate parts.'},
  {id:'a01',n:1,short:'Sculpt + picture',name:'Sculpted parts, your picture as paint',rank:1,
   good:'Matches your pictures closely from the front, side and back, and the cheek plates, horns and eyes hold up as you turn it.',
   bad:'The beard turns chippy from three-quarter view, the hair at the back is patchy, and the head stays bright at night.',

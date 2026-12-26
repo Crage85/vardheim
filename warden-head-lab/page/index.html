@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Warden head tests</title>
-<meta name="claude:search" content="Eight 3D versions of a horned viking knight's head, each built a different way, shown in one spinning viewer beside the original front, side and back pictures. Pick a version, drag to turn it, jump to set angles, and switch between day and night light. Blue page with a large 3D stage, a strip of thumbnails and a ranked list. Also called a model turntable or character head comparison.">
+<meta name="claude:search" content="A horned viking knight's head with a newly rebuilt braided beard, shown in a spinning 3D viewer beside the original front, side and back pictures. Flip between the old and new beard, zoom in on it, jump to set angles, and switch between day and night light. Eight earlier versions, each built a different way, are there to compare and are ranked below. Blue page with a large 3D stage. Also called a model turntable or character head comparison.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Chakra+Petch:wght@700&display=swap">
 <style>
@@ -33,16 +33,16 @@ canvas{display:block;width:100%!important;height:100%!important;touch-action:pan
 #rank button{background:var(--bg)}#rank li.top{background:var(--gold);color:#11202a}#rank li.top button{background:#11202a;color:#fff}
 @media(max-width:600px){#stage figure{height:min(48vh,400px)}#rank li{grid-template-columns:minmax(0,1fr)}#rank button{justify-self:start}.row button{flex:1 1 28%;padding:8px 6px}}
 </style></head><body><main>
-<h1>Eight ways to build the Warden's head</h1>
-<p>Your picture is on the left, the 3D model on the right. Pick a version, then drag to spin it.</p>
+<h1>The Warden's head, with a new beard</h1>
+<p>Your picture is on the left, the 3D model on the right. Drag to spin it. The new head comes first, and the eight earlier tests follow it.</p>
 <div id="strip" role="group" aria-label="Versions"></div>
 <div id="stage"><figure><img id="ref" src="ref/front.webp" alt="Your reference picture of the head"><figcaption id="refcap">Your picture, front</figcaption></figure>
 <figure id="view"><figcaption id="cap"></figcaption><div id="msg" role="status">Loading the 3D viewer</div></figure></div>
 <div class="row" id="angles" role="group" aria-label="Angle and light"></div>
 <section id="about" aria-live="polite"><h3 id="name"></h3><p id="good"></p><p id="bad"></p><p id="facts"></p></section>
-<h2>How I'd rank them</h2><ol id="rank"></ol>
-<h2>What I'd build next</h2>
-<p id="next">Use version 1 as the base, because it matches your pictures, holds up as you turn it and is already split into parts. Swap in a beard shaped like version 9, which reads as a braid. Then take two things from version 2: softened block edges, and paint that gets darker at night.</p>
+<h2>How I ranked the eight tests</h2><ol id="rank"></ol>
+<h2>What's next</h2>
+<p id="next">The new head is version 1 with its beard rebuilt, using version 9 as the guide. If the beard looks right, two steps remain: paint that gets darker at night, then softened block edges. Each one gets compared with your pictures, and dropped if it makes the head look worse.</p>
 </main>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
 <script src="heads.js"></script>
