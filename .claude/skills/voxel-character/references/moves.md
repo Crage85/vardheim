@@ -6,7 +6,20 @@ With the joint names from method.md, `build.py` adds `idle, walk, run, jump, att
 If something looks wrong:
 - Weapon floats beside the hand: set `GRIP` to the elbow-to-grip distance.
 - Weapon points the wrong way: it must grow along its own +z, with the edge toward -y.
+- All recorded moves hold the weapon in the right hand only. A two-handed grip needs moves of its own.
+- A long weapon's butt end may cut through the thigh in walk and run. Shorten the part behind the hand.
+- In the fall, the kit tips the head back so horns do not prop the body up, and lays a long weapon on the floor. Check it with `film death -90`.
 - Very long or short arms, a hunch, or a wide belly: arms may cut into the body. Lean the arms out by giving it moves of its own, or narrow the torso.
+
+To change one recorded move and keep the rest, define `clips()` without setting `MOVES`:
+
+```python
+def clips():
+    from moves import humanoid; from scipy.spatial.transform import Rotation as Q
+    c=humanoid()['idle']                                    # n, fps, loop, body [positions, turns, scales], pos {joint: n rows}, rot {joint: n quaternions x y z w}
+    c['rot']['head']=(Q.from_quat(c['rot']['head'])*Q.from_euler('x',12,degrees=True)).as_quat().tolist()     # head held lower
+    return dict(idle=c)
+```
 
 ## Everything else (wolves, spiders, ghosts, trolls on four limbs)
 Set `MOVES='own'` and define `clips()` returning named moves. Keep the game's names (`idle, walk, run, attack, hit, death`) so the game session can match them. Only `idle` is required.

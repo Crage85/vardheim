@@ -6,7 +6,7 @@ view.html                    double-click to look at the character
 preview.png, facts.json, HANDOFF.md"""
 import sys,json,base64,subprocess,argparse,numpy as np,cv2
 from pathlib import Path
-a=argparse.ArgumentParser(); a.add_argument('folder'); a.add_argument('--texture',type=int,default=1280,help='longest side of the paint picture'); a=a.parse_args(); KIT=Path(__file__).parent; F=Path(a.folder); W=F/'work'
+a=argparse.ArgumentParser(); a.add_argument('folder'); a.add_argument('--texture',type=int,default=0,help='longest side of the paint picture. Left out, the largest that fits the memory limit'); a=a.parse_args(); KIT=Path(__file__).parent; F=Path(a.folder); W=F/'work'
 for ex in([],['--far','2'],['--far','4']):
     if subprocess.run([sys.executable,str(KIT/'build.py'),str(F),*ex]).returncode: sys.exit(1)
 import vox,glb,look; ch=vox.load(F); N=ch.NAME; plain=F/'plain'; plain.mkdir(exist_ok=True)
@@ -33,11 +33,14 @@ def shrink(src,dst,side):
 def tool(*c):
     r=subprocess.run(['node',str(KIT/'node_modules'/'@gltf-transform'/'cli'/'bin'/'cli.js'),*map(str,c)],capture_output=True,text=True,encoding='utf8',errors='replace')
     if r.returncode: sys.exit('gltf-transform failed:\n'+(r.stderr or r.stdout)[-800:])
+if not a.texture:
+    js,bn=glb.read(W/'model.glb'); vw=[js['bufferViews'][i['bufferView']] for i in js['images']]; sz=[cv2.imdecode(np.frombuffer(bn,np.uint8,v['byteLength'],v['byteOffset']),cv2.IMREAD_COLOR).shape[:2] for v in vw]; want=32 if getattr(ch,'BUDGET',65000)>45000 else 24
+    a.texture=next((s for s in(2048,1792,1536,1280,1024) if sum(h*w*min(1,s/max(h,w))**2*16/3 for h,w in sz)/1e6<=want),1024); print('Paint picture:',a.texture,'pixels on its longest side')
 facts=dict(name=N,title=ch.TITLE,files={})
 for src,nm,side in(('model.glb',N,a.texture),('model_far2.glb',N+'_far',a.texture//2),('model_far4.glb',N+'_farther',a.texture//4)):
     t=W/('small_'+nm+'.glb'); shrink(W/src,t,side); tool('prune',t,t,'--keep-leaves','true','--keep-attributes','true'); tool('quantize',t,plain/(nm+'.glb')); tool('meshopt',t,F/(nm+'.glb'),'--level','medium')
 from check import check
-rows,info=check(F/(N+'.glb'),ch); r2,far=check(F/(N+'_far.glb'),ch); r3,_=check(plain/(N+'.glb'),ch,plain=True); r4,_=check(plain/(N+'_far.glb'),ch,plain=True); r5,farther=check(F/(N+'_farther.glb'),ch); r6,_=check(plain/(N+'_farther.glb'),ch,plain=True); rows+=[(t+x,ok,m) for t,r in(('Far version: ',r2),('Farther version: ',r5),('Plain version: ',r3),('Plain far version: ',r4),('Plain farther version: ',r6)) for x,ok,m in r if not ok]
+rows,info=check(F/(N+'.glb'),ch); r2,far=check(F/(N+'_far.glb'),ch); r3,_=check(plain/(N+'.glb'),ch,plain=True); r4,_=check(plain/(N+'_far.glb'),ch,plain=True); r5,farther=check(F/(N+'_farther.glb'),ch); r6,_=check(plain/(N+'_farther.glb'),ch,plain=True); seen={x for x,ok,m in rows if not ok}; rows+=[(t+x,ok,m) for t,r in(('Far version: ',r2),('Farther version: ',r5),('Plain version: ',r3),('Plain far version: ',r4),('Plain farther version: ',r6)) for x,ok,m in r if not ok and x not in seen]
 for x,ok,m in rows: print(('  ok   ' if ok else ' CHECK ')+x+': '+m)
 for k,p,i in(('near',F/(N+'.glb'),info),('far',F/(N+'_far.glb'),far),('farther',F/(N+'_farther.glb'),farther),('near_plain',plain/(N+'.glb'),info),('far_plain',plain/(N+'_far.glb'),far),('farther_plain',plain/(N+'_farther.glb'),farther)): facts['files'][k]=dict(file=p.relative_to(F).as_posix(),MB=round(p.stat().st_size/1e6,2),triangles=int(i['tris']),draws=i['draws'],texture_memory_MB=round(i['textureMB'],1))
 from moves import offsets,parent; O=offsets()

@@ -43,7 +43,7 @@ def humanoid(grip=None):
     """returns the 8 game moves as clips, or {} when the character lacks the game's joints"""
     miss=[b for b in GAME if b not in J]
     if miss: print('No game moves: joints missing',miss); return {}
-    mv=json.load(open(Path(__file__).parent/'moves'/'game_humanoid.json')); NM=mv['names']; OFF=offsets(); HULL=hulls(); leg=OFF['hips'][1]/REC['hips']; hand=grip or (abs(OFF['weapon'][1]) if 'weapon' in J else abs(OFF['foreR'][1])*1.25); kh=hand/REC['hand']; out={}; seat=HOLD=ground=None
+    mv=json.load(open(Path(__file__).parent/'moves'/'game_humanoid.json')); NM=mv['names']; OFF=offsets(); HULL=hulls(); WPN=hulls(()).get('weapon'); leg=OFF['hips'][1]/REC['hips']; hand=grip or (abs(OFF['weapon'][1]) if 'weapon' in J else abs(OFF['foreR'][1])*1.25); kh=hand/REC['hand']; out={}; seat=HOLD=ground=None
     for name in ['idle']+[k for k in mv['clips'] if k!='idle']:
         c=mv['clips'][name]; F=c['frames']; n=len(F); loop=c['loop']; g={b:np.array([f[i] for f in F]) for i,b in enumerate(NM)}; S=np.array([f[-1] for f in F]); q={b:Q.from_quat(g[b][:,3:]) for b in NM}; R={b:q[b] for b in GAME}; pos={'hips':g['hips'][:,:3]/REC['unit']*leg}; pos['hips'][:,2]+=OFF['hips'][2]; ang=lambda b:q[b].as_euler('XYZ')[:,0]
         if 'weapon' in J:   # same hand position on the forearm as in the recording, on this character's arm
@@ -79,12 +79,23 @@ def humanoid(grip=None):
             if name=='death': flat=stiff*Q.from_rotvec(d*.72); R['shield']=rF.inv()*(flat*Q.from_rotvec((flat.inv()*rT).as_rotvec()*u[:,None]))
             d0=seat[1].inv().apply(seat[0]-hd0); nl=R['shield'].apply([0,0,1]); tips=np.array([[x,y,z] for x in(-1,1) for y in(-6.7,0) for z in(-1.2,1.2)])*kh; dd=np.tile(d0,(n,1)); dd[:,2]=np.maximum(d0[2],np.max([nl@(t-hd0) for t in tips],0)+.55*kh); pos['shield']=hd0+R['shield'].apply(dd)
         # stand on the ground
-        qb=Q.from_quat(g['body'][:,3:]); bp=g['body'][:,:3]/REC['unit']*leg; feet=[b for b in('footL','footR','shinL','shinR') if b in HULL]; low=np.full(n,1e9)
+        qb=Q.from_quat(g['body'][:,3:]); lows=lambda b,H:np.min([qb.apply(S*(world(b)[1].apply(v)+world(b)[0]))[:,1] for v in H],0); ez=lambda a,b:(lambda e:e*e*(3-2*e))(np.clip((np.arange(n)/n-a)/(b-a),0,1))
+        if name=='death' and 'head' in HULL:   # horns or a tall hat must not prop up the fallen body: tip the head back until it clears
+            rest0=min(lows(b,HULL[b])[-1] for b in HULL if b!='head'); q0=R['head']
+            for deg in range(0,85,5):
+                R['head']=q0*Q.from_rotvec(np.outer(ez(.25,.5),[-np.radians(deg),0,0])); W.pop('head',None)
+                if lows('head',HULL['head'])[-1]>rest0-.3: break
+            W.clear()
+        bp=g['body'][:,:3]/REC['unit']*leg; feet=[b for b in('footL','footR','shinL','shinR') if b in HULL]; low=np.full(n,1e9)
         for b in (HULL if name=='death' else feet): tp,Rp=world(b); low=np.minimum(low,np.min([qb.apply(S*(Rp.apply(v)+tp))[:,1] for v in HULL[b]],0))
         if ground is None: ground=low.min()
         bp[:,1]-=ground; y=low+bp[:,1]; lift=np.maximum(0,-y)
         if name=='death': lift=np.where(np.arange(n)/n>.45,-y,lift); lift=np.r_[lift[:1],np.maximum(lift[1:-1],(lift[:-2]+lift[1:-1]+lift[2:])/3),lift[-1:]]
-        bp[:,1]+=lift; out[name]=dict(fps=c['fps'],loop=loop,n=n,body=[bp.tolist(),g['body'][:,3:].tolist(),S.tolist()],pos={k:v.tolist() for k,v in pos.items()},rot={k:v.as_quat().tolist() for k,v in R.items()})
+        bp[:,1]+=lift
+        if name=='death' and WPN is not None and (lows('weapon',WPN)+bp[:,1]).min()<-.3:   # a long weapon goes through the floor: lay it down beside the body
+            X=np.array([0,1.,0]); far=np.array([-.62,0,.78]); flat=Q.from_matrix(np.stack([X,far,np.cross(X,far)],1)); rt=qb*world('torso')[1]; now=rt*R['weapon']; now=now*Q.from_rotvec((now.inv()*flat).as_rotvec()*ez(.2,.42)[:,None]); R['weapon']=rt.inv()*now; W.clear()
+            wl=lows('weapon',WPN)+bp[:,1]; up=np.maximum(0,-wl)-np.maximum(0,wl)*ez(.42,.55); pos['weapon']=pos['weapon']+rt.inv().apply(np.c_[0*up,up,0*up])
+        out[name]=dict(fps=c['fps'],loop=loop,n=n,body=[bp.tolist(),g['body'][:,3:].tolist(),S.tolist()],pos={k:v.tolist() for k,v in pos.items()},rot={k:v.as_quat().tolist() for k,v in R.items()})
     return out
 
 def make(n,fps,loop,turn={},shift=None,lean=None,stand=(),lift=0):

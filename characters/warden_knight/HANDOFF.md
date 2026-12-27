@@ -49,7 +49,7 @@ Look at `view.html` first (double-click), so you know what it should look like.
 - Passed. Joints: 28 joints
 - Passed. The game's joint names: all present
 - Passed. Detail: 60,040 triangles (limit 65,000), 5 draw steps
-- Passed. Paint memory: 30 MB on the graphics card
+- Passed. Paint memory: 30 MB on the graphics card (limit 48)
 - Passed. Download: 2.1 MB
 - Passed. Move idle: deepest point 0.0 cm
 - Passed. Move walk: deepest point -0.1 cm

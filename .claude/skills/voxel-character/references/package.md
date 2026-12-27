@@ -19,7 +19,9 @@ Save finished packages in the Vardheim repository's `characters/` folder on a br
 |---|---|---|
 | Player character | 65,000 | 48 MB |
 | Boss, one at a time | 65,000 | 48 MB |
-| Enemy in groups | 45,000 | 24 MB, `pack.py --texture 1024` |
+| Enemy in groups | 45,000 | 24 MB |
+
+`pack.py` picks the largest paint picture that fits. For a sense of scale, a bulky armoured human with 0.3 blocks comes to about 13,000 triangles, and the Warden with 0.2 blocks to 60,000.
 
 The far version has blocks twice as big and roughly a third of the triangles. The farther version has blocks four times as big and roughly a tenth. For groups these two matter more than the close one. To cut triangles: larger blocks on big plain pieces with `G(...,c=.3)`, less fur, and nothing sculpted where it is never seen.
 

@@ -28,9 +28,9 @@ You sculpt a character in code out of small blocks by reading its pictures, and 
    - `python KIT/look.py <folder> overlay` checks outline and proportions first
    - `python KIT/look.py <folder> compare` checks parts and colour
    - `python KIT/look.py <folder> close head 8` checks details
-   Open each picture and write down the three biggest differences before changing anything. Expect 6 to 15 rounds for the body and as many again for a head seen up close.
+   Open each picture and write down the three biggest differences before changing anything. Judge colour only after a build without `--draft`, which smears small marks. Expect 6 to 15 rounds for the body and as many again for a head seen up close.
 6. **Moves.** A human-shaped body gets the game's eight moves automatically. Anything else needs its own: [references/moves.md](references/moves.md). Check with `look.py <folder> film walk -90`, and `film attack 30`, `film death -90`.
-7. **Show the user** the comparison and `turn` picture before packing. Name what still differs from the pictures.
+7. **Check the distant versions:** `python KIT/build.py <folder> --far 4`, then `look.py <folder> turn --far 4`. Thin parts get thicker there. Then **show the user** the comparison and `turn` picture before packing. Name what still differs from the pictures.
 8. **Pack.** Put anything the game session must know in `source/NOTES.md`, then `python KIT/pack.py <folder>`. Resolve every `CHECK` line or explain it. Open `view.html` and try it.
 
 ## Read before you start

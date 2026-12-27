@@ -17,6 +17,13 @@ for n,c,k in(('steel',(118,126,135),'metal'),('trim',(158,162,168),'metal'),('st
 material('eye',(255,190,90),'plain',1.)
 def rot(ax,d):
     c,s=np.cos(np.radians(d)),np.sin(np.radians(d)); return np.array({'x':[[1,0,0],[0,c,-s],[0,s,c]],'y':[[c,0,s],[0,1,0],[-s,0,c]],'z':[[c,-s,0],[s,c,0],[0,0,1]]}[ax])
+def aim(p,q,front=(0,-1,0)):
+    """rotation for a limb that runs from point p to point q, both read from the pictures. front = the way the limb's own front (-y) should face.
+    For a weapon, which grows along +z, swap p and q: aim(tip, grip, the way the edge faces)."""
+    z=np.array(p,float)-np.array(q,float); z/=np.linalg.norm(z); y=-np.array(front,float); y-=y@z*z; y/=np.linalg.norm(y); return np.stack([np.cross(y,z),y,z],1)
+def blocks(size):
+    """default block size for pieces made after this call"""
+    global C; C=size
 def joint(name,parent,pos,R=None):
     """pos and R are where the joint sits in the PICTURE pose. Inside a limb's own space the limb always hangs straight down (-z)."""
     J[name]=(parent,np.array(pos,float),np.eye(3) if R is None else np.asarray(R,float))
@@ -42,6 +49,9 @@ class G:
     def fur(s,f,mat='fur',amp=.45,L=3,q=0,mask=True):
         """f = distance-like field (<0 inside). Tufts stick out by up to amp and vary in tone."""
         n=s.strand(L,q); s.put((f<n*amp)&mask,mat,.58+.78*s.strand(L,q+50)**1.35+.2*(s.noise(q=q)-.5))
+    def scatter(s,on,mat,share=.05,size=(1,1,1),tint=1.,q=0):
+        """turn about this share of the blocks made of material `on` (a name or a list) into `mat`, in patches of size blocks: rivets, rust, moss, spots"""
+        s.put(np.isin(s.m,[M[k] for k in([on] if isinstance(on,str) else on)])&(s.noise(*size,q=q+31)<share),mat,tint)
     def bar(s,p,q,r,mat,tint=1.):
         """square rod of half-width r from p to q"""
         p,q=np.array(p,float),np.array(q,float); d=q-p; L=np.linalg.norm(d); d/=L; X=np.stack([s.x,s.y,s.z],-1)-p; u=X@d; r2=np.abs(X-u[...,None]*d).max(-1); s.put((u>0)&(u<L)&(r2<r),mat,tint)

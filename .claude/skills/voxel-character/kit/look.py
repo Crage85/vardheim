@@ -26,7 +26,7 @@ if __name__=='__main__':
     if not glb.exists(): sys.exit('Nothing built yet. Run build.py first.')
     AZ=dict(front=0,side=-90 if getattr(ch,'FACES','left')=='right' else 90,back=180); tall=ch.TALL
     if a.what in('compare','overlay'):
-        V=list(getattr(ch,'VIEWS',{})); w,h=560,920
+        V=list(getattr(ch,'VIEWS',{})); h=920; w=max(560,int(h*getattr(ch,'WIDE',0)/tall))
         if not V: sys.exit('No VIEWS in character.py, so there is nothing to compare with.')
         at=[0,tall*(.955-.5)*U,0]; S=[dict(az=AZ.get(v,0),clip='picture_pose',w=w,h=h,span=tall*U,at=at,hide=hide) for v in V]; free=[dict(az=-35,el=10,persp=1,w=w,h=h,clip='idle',hide=hide)]
         im,_,_=shoot(glb,S+free); R=[ref_crop(ch,v,w,h,tall) for v in V]
@@ -36,7 +36,7 @@ if __name__=='__main__':
         else: 
             hero=getattr(ch,'HERO',None); q=np.full((h,w,3),255,np.uint8)
             if hero: b=cv2.imread(str(ch.HERE/'ref'/hero)); k=min(w/b.shape[1],h/b.shape[0]); b=cv2.resize(b,None,fx=k,fy=k,interpolation=cv2.INTER_AREA); q[:b.shape[0],:b.shape[1]]=b
-            o=np.vstack([np.hstack([label(r,'reference '+v) for r,v in zip(R,V)]+[q]),np.hstack([label(i,'model') for i in im])])
+            o=np.vstack([np.hstack([label(r,'reference '+v) for r,v in zip(R,V)]+[q]),np.hstack([label(i,'model, same pose and angle') for i in im[:-1]]+[label(im[-1],'model, standing')])])
     elif a.what=='turn':
         S=[dict(az=z,el=8,persp=1,clip='idle',w=420,h=560,hide=hide) for z in range(0,360,45)]; im,_,_=shoot(glb,S+[dict(az=20,el=5,persp=1,clip='idle',w=840,h=1120,night=1,hide=hide)]); o=np.hstack([np.vstack([np.hstack(im[:4]),np.hstack(im[4:8])]),im[8]])
     elif a.what=='close':
@@ -46,7 +46,7 @@ if __name__=='__main__':
         if gs: g=max(gs,key=lambda g:(g.m>0).sum()); c=(g.lo+(np.argwhere(g.m>0)+.5)*g.c); c=(c.min(0)+c.max(0))/2; off=[0,float(c[2])*U,0]
         im,_,_=shoot(glb,[dict(az=z,el=8,joint=j,off=off,span=sp*U,clip='idle',w=620,h=620,hide=hide) for z in(0,40,-60,150)]); o=np.hstack(im)
     else:
-        c=a.args[0]; az=float(a.args[1]) if len(a.args)>1 else -90; F=[0,.125,.25,.375,.5,.625,.75,.875] if c in('idle','walk','run') else [0,.1,.2,.3,.45,.6,.8,1]; long=getattr(ch,'LONG',0)>tall; w,h=(640 if c=='death' or long else 400),440; sp=max(tall*1.25,getattr(ch,'LONG',0)*.8)*U; S=[dict(az=az,clip=c,f=f,w=w,h=h,span=sp,at=[0,sp*.44,tall*.36*U if c=='death' and not long else 0],hide=hide) for f in F]; im,_,_=shoot(glb,S)
+        c=a.args[0]; az=float(a.args[1]) if len(a.args)>1 else -90; F=[0,.125,.25,.375,.5,.625,.75,.875] if c in('idle','walk','run') else [0,.1,.2,.3,.45,.6,.8,1]; long=getattr(ch,'LONG',0)>tall; w,h=(640 if c=='death' or c.startswith('attack') or long else 400),440; sp=max(tall*1.25,getattr(ch,'LONG',0)*.8)*U; S=[dict(az=az,clip=c,f=f,w=w,h=h,span=sp,at=[0,sp*.44,tall*.36*U if c=='death' and not long else 0],hide=hide) for f in F]; im,_,_=shoot(glb,S)
         for i,f in zip(im,F): cv2.line(i,(0,int(h*.94)),(w,int(h*.94)),(0,0,220),1); label(i,f'{c} {f}')
         o=np.vstack([np.hstack(im[:4]),np.hstack(im[4:])])
-    out=work/('_'.join([a.what,*map(str,a.args)]).replace('-','m')+'.png'); cv2.imwrite(str(out),o); print(out)
+    out=work/('_'.join([a.what,*map(str,a.args)]).replace('-','m')+(f'_far{a.far}' if a.far else '')+'.png'); cv2.imwrite(str(out),o); print(out)
