@@ -1,0 +1,8 @@
+- This is the version the user approved: fresh paint everywhere, with the game's own moves.
+- The moves were recorded from the built game (v0.32) and fitted to this body. They have the look the game has now, where the body seems led by the shoulders. The user noticed this and chose to leave it for now. A second set, built from the feet up, is saved in `warden-body-lab/moves/anims_new.json` and is not in these files.
+- The current knight in the game has about 34,700 triangles and draws in one step. This one has about 60,000 and draws in five, so compare frame rate.
+- Horn tips are the highest point. The helmet dome is lower, so line up name tags with the horns.
+- The recorded swings turn the sword arm very fast at one point (about 137 degrees in one frame). That is how the game's own move is.
+- The sword's blade, the rune on the outer side of each forearm and the eyes glow by themselves. The blade has no light source attached.
+- The head was made first, as its own file (`source/head.glb`), and is joined in by the build. To change the head, start from `warden-head-lab/`.
+- The scabbard is part of the body, on the left skirt panel.
